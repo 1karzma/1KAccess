@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1K Access</title>
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
+  <link rel="preconnect" href="https://accounts.google.com" crossorigin />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e2022' stroke='%2343474d' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23d8dadc' font-family='Inter,system-ui,sans-serif' font-size='26' font-weight='700'%3E1K%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css?v=7" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- Auth Screen (Gmail-Only) -->
+  <section id="auth-screen" class="auth-screen hidden">
+    <div class="modal-panel auth-card">
+      <div class="auth-header">
+        <div class="brand-badge brand-badge-lg">1K</div>
+        <h1 class="auth-title">1K Access</h1>
+      </div>
+
+      <div id="auth-error" class="form-error hidden"></div>
+
+      <button id="btn-google-signin" type="button" class="tactile-btn gmail-signin-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#d8dadc" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.48-1.69 4.35-5.27 4.35-3.17 0-5.76-2.62-5.76-5.85s2.59-5.85 5.76-5.85c1.81 0 3.02.77 3.71 1.43l2.53-2.44C16.79 4.21 14.69 3.3 12.17 3.3 7.1 3.3 3 7.4 3 12.58s4.1 9.28 9.17 9.28c5.29 0 8.8-3.72 8.8-8.96 0-.6-.06-1.06-.15-1.8z"/>
+        </svg>
+        <span id="btn-google-signin-label">Sign in with Gmail</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Main App -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="brand-home" type="button" class="brand-btn">
+          <span class="brand-badge">1K</span>
+          <span id="brand-name" class="brand-name">1K Access</span>
+        </button>
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-new-folder" type="button" class="tactile-btn action-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+          <span>Folder</span>
+        </button>
+        <button id="btn-new-note" type="button" class="tactile-btn action-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          <span>Note</span>
+        </button>
+        <button id="btn-new-file" type="button" class="tactile-btn action-btn hidden">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>File</span>
+        </button>
+        <button id="btn-logout" type="button" class="tactile-btn icon-only-btn" title="Sign Out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div id="loading-state" class="empty-state hidden">
+        <div class="empty-title">Loading...</div>
+      </div>
+
+      <div id="items-grid" class="grid-cards"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-title">Empty</div>
+        <p class="empty-copy">Create a folder or note to get started.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- New Folder Modal -->
+  <div id="folder-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-md">
+      <div class="modal-head">
+        <h3 class="modal-title">New Folder</h3>
+        <button type="button" data-close="folder-modal" class="close-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <input id="nf-name" type="text" placeholder="Folder name" class="tactile-input" />
+        <div class="tag-picker-block">
+          <div class="field-label">Tag people</div>
+          <div id="nf-tag-options" class="tag-options"></div>
+        </div>
+      </div>
+      <div class="modal-foot modal-foot-end">
+        <button type="button" data-close="folder-modal" class="tactile-btn btn-sm">Cancel</button>
+        <button id="nf-create" type="button" class="tactile-btn-primary btn-sm">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Note Modal -->
+  <div id="new-note-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-md">
+      <div class="modal-head">
+        <h3 class="modal-title">New Note</h3>
+        <button type="button" data-close="new-note-modal" class="close-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <input id="nn-title" type="text" placeholder="Title" class="tactile-input" />
+        <textarea id="nn-body" rows="5" placeholder="Write a note..." class="tactile-input textarea-input"></textarea>
+        <div class="tag-picker-block">
+          <div class="field-label">Tag people</div>
+          <div id="nn-tag-options" class="tag-options"></div>
+        </div>
+      </div>
+      <div class="modal-foot modal-foot-end">
+        <button type="button" data-close="new-note-modal" class="tactile-btn btn-sm">Cancel</button>
+        <button id="nn-create" type="button" class="tactile-btn-primary btn-sm">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload File Modal -->
+  <div id="upload-file-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-md">
+      <div class="modal-head">
+        <h3 class="modal-title">Upload File</h3>
+        <button type="button" data-close="upload-file-modal" class="close-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <label for="uf-input" class="file-dropzone" id="uf-dropzone">
+          <input id="uf-input" type="file" accept="image/*,video/mp4,video/*,audio/*,.pdf,*/*" class="hidden" />
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span id="uf-file-label" class="file-dropzone-label">Choose an image, MP4, or file</span>
+          <span id="uf-file-meta" class="muted-hint">Stored on your local server</span>
+        </label>
+        <div id="uf-progress-wrap" class="upload-progress-wrap hidden">
+          <div id="uf-progress-bar" class="upload-progress-bar"></div>
+        </div>
+        <div class="tag-picker-block">
+          <div class="field-label">Tag people</div>
+          <div id="uf-tag-options" class="tag-options"></div>
+        </div>
+      </div>
+      <div class="modal-foot modal-foot-end">
+        <button type="button" data-close="upload-file-modal" class="tactile-btn btn-sm">Cancel</button>
+        <button id="uf-upload" type="button" class="tactile-btn-primary btn-sm" disabled>Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Open / Edit Note Modal -->
+  <div id="note-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-lg">
+      <div class="modal-head">
+        <input id="nm-title" type="text" class="inline-title-input" />
+        <button type="button" data-close="note-modal" class="close-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="nm-body" rows="7" class="tactile-input textarea-input"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button id="nm-access-btn" type="button" class="tactile-btn btn-sm">Tag people</button>
+        <div class="modal-foot-right">
+          <button id="nm-delete-btn" type="button" class="tactile-btn btn-sm btn-muted">Delete</button>
+          <button id="nm-save-btn" type="button" class="tactile-btn-primary btn-sm">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Viewer Modal -->
+  <div id="file-viewer-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-xl">
+      <div class="modal-head">
+        <div class="min-w-0">
+          <h3 id="fv-title" class="modal-title"></h3>
+          <p id="fv-meta" class="modal-sub"></p>
+        </div>
+        <button type="button" data-close="file-viewer-modal" class="close-btn">Close</button>
+      </div>
+      <div id="fv-stage" class="file-viewer-stage"></div>
+      <div class="modal-foot">
+        <button id="fv-access-btn" type="button" class="tactile-btn btn-sm">Tag people</button>
+        <div class="modal-foot-right">
+          <button id="fv-delete-btn" type="button" class="tactile-btn btn-sm btn-muted">Delete</button>
+          <a id="fv-download-btn" href="#" target="_blank" rel="noopener noreferrer" class="tactile-btn-primary btn-sm link-btn">Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access / Tagging Modal -->
+  <div id="access-modal" class="modal-backdrop hidden">
+    <div class="modal-panel modal-md">
+      <div class="modal-head">
+        <div>
+          <h3 class="modal-title">Access</h3>
+          <p id="am-item-title" class="modal-sub"></p>
+        </div>
+        <button type="button" data-close="access-modal" class="close-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="owner-row">
+          <span id="am-owner-name" class="owner-name"></span>
+          <span class="owner-role">Creator</span>
+        </div>
+        <div class="tag-picker-block">
+          <div class="field-label-row">
+            <span class="field-label">Tagged People</span>
+            <span id="am-readonly-hint" class="muted-hint hidden">Only creator can edit</span>
+          </div>
+          <div id="am-users-list" class="users-list"></div>
+        </div>
+      </div>
+      <div id="am-folder-actions" class="modal-foot hidden">
+        <button id="am-delete-folder" type="button" class="tactile-btn btn-sm btn-muted">Delete Folder</button>
+        <button type="button" data-close="access-modal" class="tactile-btn-primary btn-sm">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js?v=9"></script>
+</body>
+</html>
